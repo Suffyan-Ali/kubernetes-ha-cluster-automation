@@ -54,6 +54,8 @@ def validate(doc):
 def calico(data, pool):
     require(hashlib.sha256(data).hexdigest() == DIGEST, "Calico manifest checksum mismatch")
     docs = [obj for obj in yaml.load_all(data, Loader=getattr(yaml, "CSafeLoader", yaml.SafeLoader)) if obj]
+    for obj in docs:
+        obj.pop("status", None)  # status belongs to the API server
     index = {(m["kind"], m["metadata"]["name"]): m for m in docs}
     index["ConfigMap", "calico-config"]["data"]["calico_backend"] = "vxlan"
     containers = index["DaemonSet", "calico-node"]["spec"]["template"]["spec"]["containers"]

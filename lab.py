@@ -98,7 +98,7 @@ def launch_edges(stack, tmp, cp, workers):
         for entry, name in zip(cfg["children"][key]["hosts"].values(), names, strict=True):
             entry["ansible_host"] = address(name)
     for name, entry in zip(EDGES, cfg["children"]["balancers"]["hosts"].values(), strict=True):
-        docker("run", "-d", "--network", NAME, "--name", name, "--cap-add=NET_ADMIN", NAME)
+        docker("run", "-d", "--init", "--network", NAME, "--name", name, "--cap-add=NET_ADMIN", NAME)
         stack.callback(docker, "rm", "-f", name)
         entry.update(ansible_host=address(name), interface="eth0")
     validate(inventory)
@@ -112,9 +112,13 @@ def launch_edges(stack, tmp, cp, workers):
         docker("exec", edge, "haproxy", "-c", "-f", "/etc/haproxy.cfg")
         docker("exec", edge, "keepalived", "-t", "-f", "/etc/keepalived.conf")
         docker("exec", edge, "haproxy", "-D", "-f", "/etc/haproxy.cfg")
-        docker("exec", "-d", edge, "keepalived", "-n", "-l", "-f", "/etc/keepalived.conf")
+        wait("HAProxy process", lambda: docker("exec", edge, "/usr/bin/pgrep", "-x", "-r", "S,R,D", "haproxy"), 10)
+        docker("exec", "-d", edge, "sh", "-c",
+               "exec keepalived -n -l -D -f /etc/keepalived.conf >/var/log/vrrp.log 2>&1")
+    wait("single primary VIP owner", lambda: owners() == [EDGES[0]], 30)
+    print("Primary balancer owns the VIP", flush=True)
     wait("primary VIP", lambda: owners() == [EDGES[0]] and ready())
-    require(all(docker("exec", e, "pidof", "haproxy") for e in EDGES), "missing proxy")
+    require(all(docker("exec", e, "pgrep", "-x", "-r", "S,R,D", "haproxy") for e in EDGES), "missing proxy")
     record("API endpoint", "Both proxy configurations validated. One VIP owner and a verified TLS response")
 
 
@@ -230,7 +234,8 @@ def diagnostics():
             print(str(error)[:180])
     for edge in EDGES:
         try:
-            print(edge, docker("exec", edge, "ip", "-br", "addr"), docker("exec", edge, "ps", "-eo", "comm"))
+            print(edge, docker("exec", edge, "ip", "-br", "addr"), docker("exec", edge, "ps", "-eo", "stat,comm"))
+            print(docker("exec", edge, "tail", "-30", "/var/log/vrrp.log"))
         except RuntimeError:
             pass
 
