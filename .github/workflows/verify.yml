@@ -1,0 +1,34 @@
+name: HA verification
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: summit-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Install controller dependencies and verified binaries
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install --disable-pip-version-check -r requirements.txt
+          bash tools.sh
+      - name: Validate inventory, node configs, Calico and real etcd recovery
+        run: |
+          source .venv/bin/activate
+          bash check.sh
+      - name: Exercise the VIP, quorum, backup and disruption budget
+        run: |
+          source .venv/bin/activate
+          python3 -u lab.py
+          cat .lab/results.md >> "$GITHUB_STEP_SUMMARY"
