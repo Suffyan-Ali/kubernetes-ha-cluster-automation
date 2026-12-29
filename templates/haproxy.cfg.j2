@@ -1,0 +1,24 @@
+global
+    log /dev/log local0
+    user haproxy
+    group haproxy
+    maxconn 4096
+
+defaults
+    mode tcp
+    timeout connect 3s
+    timeout client 1h
+    timeout server 1h
+    timeout check 2s
+
+frontend kubernetes
+    bind 0.0.0.0:8443
+    default_backend control_plane
+
+backend control_plane
+    balance roundrobin
+    option httpchk GET /readyz
+    http-check expect status 200
+{% for server in groups.control %}
+    server {{ server }} {{ hostvars[server].ansible_host }}:6443 check check-ssl verify none inter 2s fall 2 rise 2
+{% endfor %}
