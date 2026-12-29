@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 896" width="1200" height="896" role="img"><title>A stable API across three control planes</title>
+<rect x="0" y="0" width="1200" height="896" rx="15" fill="#0a1729" stroke="none" stroke-width="1.7"/>
+<text x="42" y="48" font-family="DejaVu Sans, sans-serif" font-size="16" fill="#4de4c3" font-weight="700" text-anchor="start" letter-spacing="2">06  /  HIGH AVAILABILITY</text>
+<text x="1158" y="48" font-family="DejaVu Sans, sans-serif" font-size="16" fill="#b6c8dc" font-weight="700" text-anchor="end" letter-spacing="1">SUFFYAN ALI   /   01</text>
+<text x="40" y="107" font-family="DejaVu Sans, sans-serif" font-size="37" fill="#eff6ff" font-weight="700" text-anchor="start" letter-spacing="0">A stable API across three control planes</text>
+<rect x="40" y="139" width="1120" height="221" rx="18" fill="#0e2035" stroke="#32445e" stroke-width="1.7"/>
+<text x="62" y="175" font-family="DejaVu Sans, sans-serif" font-size="16" fill="#4de4c3" font-weight="700" text-anchor="start" letter-spacing="1">01    /    CLIENT ACCESS</text>
+<rect x="68" y="203" width="218" height="92" rx="15" fill="#132941" stroke="#86beff" stroke-width="1.7"/>
+<text x="177.0" y="240" font-family="DejaVu Sans, sans-serif" font-size="23" fill="#86beff" font-weight="700" text-anchor="middle" letter-spacing="0">API clients</text>
+<text x="177.0" y="271" font-family="DejaVu Sans, sans-serif" font-size="17" fill="#eff6ff" font-weight="400" text-anchor="middle" letter-spacing="0">kubectl · kubelets</text>
+<rect x="334" y="203" width="222" height="92" rx="15" fill="#132941" stroke="#4de4c3" stroke-width="1.7"/>
+<text x="445.0" y="240" font-family="DejaVu Sans, sans-serif" font-size="23" fill="#4de4c3" font-weight="700" text-anchor="middle" letter-spacing="0">Virtual IP</text>
+<text x="445.0" y="271" font-family="DejaVu Sans, sans-serif" font-size="17" fill="#eff6ff" font-weight="400" text-anchor="middle" letter-spacing="0">192.0.2.10 : 8443</text>
+<rect x="604" y="203" width="226" height="92" rx="15" fill="#132941" stroke="#4de4c3" stroke-width="1.7"/>
+<text x="717.0" y="240" font-family="DejaVu Sans, sans-serif" font-size="23" fill="#4de4c3" font-weight="700" text-anchor="middle" letter-spacing="0">HAProxy 01</text>
+<text x="717.0" y="271" font-family="DejaVu Sans, sans-serif" font-size="17" fill="#eff6ff" font-weight="400" text-anchor="middle" letter-spacing="0">Active · priority 150</text>
+<rect x="924" y="203" width="208" height="92" rx="15" fill="#132941" stroke="#b6c8dc" stroke-width="1.7"/>
+<text x="1028.0" y="240" font-family="DejaVu Sans, sans-serif" font-size="23" fill="#b6c8dc" font-weight="700" text-anchor="middle" letter-spacing="0">HAProxy 02</text>
+<text x="1028.0" y="271" font-family="DejaVu Sans, sans-serif" font-size="17" fill="#eff6ff" font-weight="400" text-anchor="middle" letter-spacing="0">Standby · 100</text>
+<path d="M286 249 L334 249" stroke="#86beff" stroke-width="2.8" fill="none"/>
+<path d="M334 249 l-9 -6 v12 Z" fill="#86beff"/>
+<path d="M556 249 L604 249" stroke="#4de4c3" stroke-width="2.8" fill="none"/>
+<path d="M604 249 l-9 -6 v12 Z" fill="#4de4c3"/>
+<path d="M830 249 L924 249" stroke="#ffd184" stroke-width="2.5" fill="none" stroke-dasharray="8 6"/>
+<text x="877" y="235" font-family="DejaVu Sans, sans-serif" font-size="17" fill="#ffd184" font-weight="600" text-anchor="middle" letter-spacing="0">VRRP</text>
+<text x="316" y="331" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#b6c8dc" font-weight="400" text-anchor="middle" letter-spacing="0">TLS passes through to the API server.</text>
+<text x="936" y="331" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#b6c8dc" font-weight="400" text-anchor="middle" letter-spacing="0">Keepalived moves the VIP.</text>
+<rect x="40" y="391" width="1120" height="289" rx="18" fill="#0e2035" stroke="#32445e" stroke-width="1.7"/>
+<text x="62" y="427" font-family="DejaVu Sans, sans-serif" font-size="16" fill="#86beff" font-weight="700" text-anchor="start" letter-spacing="1">02    /    CONTROL PLANE    ·    STACKED ETCD</text>
+<path d="M717 295 L717 314" stroke="#4de4c3" stroke-width="2.5" fill="none"/>
+<path d="M717 314 L717 462" stroke="#4de4c3" stroke-width="2.5" fill="none"/>
+<path d="M234 462 L966 462" stroke="#4de4c3" stroke-width="2.5" fill="none"/>
+<text x="922" y="439" font-family="DejaVu Sans, sans-serif" font-size="17" fill="#4de4c3" font-weight="600" text-anchor="middle" letter-spacing="0">Healthy backends on TCP 6443</text>
+<path d="M234 462 L234 490" stroke="#4de4c3" stroke-width="2.8" fill="none"/>
+<path d="M234 490 l-6 -9 h12 Z" fill="#4de4c3"/>
+<rect x="80" y="490" width="308" height="117" rx="15" fill="#132941" stroke="#86beff" stroke-width="1.7"/>
+<text x="234" y="526" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#86beff" font-weight="700" text-anchor="middle" letter-spacing="0">cp1   /   API server</text>
+<path d="M109 545 L359 545" stroke="#344962" stroke-width="2.5" fill="none"/>
+<text x="234" y="580" font-family="DejaVu Sans, sans-serif" font-size="20" fill="#eff6ff" font-weight="600" text-anchor="middle" letter-spacing="0">etcd member 01</text>
+<path d="M600 462 L600 490" stroke="#4de4c3" stroke-width="2.8" fill="none"/>
+<path d="M600 490 l-6 -9 h12 Z" fill="#4de4c3"/>
+<rect x="446" y="490" width="308" height="117" rx="15" fill="#132941" stroke="#86beff" stroke-width="1.7"/>
+<text x="600" y="526" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#86beff" font-weight="700" text-anchor="middle" letter-spacing="0">cp2   /   API server</text>
+<path d="M475 545 L725 545" stroke="#344962" stroke-width="2.5" fill="none"/>
+<text x="600" y="580" font-family="DejaVu Sans, sans-serif" font-size="20" fill="#eff6ff" font-weight="600" text-anchor="middle" letter-spacing="0">etcd member 02</text>
+<path d="M966 462 L966 490" stroke="#4de4c3" stroke-width="2.8" fill="none"/>
+<path d="M966 490 l-6 -9 h12 Z" fill="#4de4c3"/>
+<rect x="812" y="490" width="308" height="117" rx="15" fill="#132941" stroke="#86beff" stroke-width="1.7"/>
+<text x="966" y="526" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#86beff" font-weight="700" text-anchor="middle" letter-spacing="0">cp3   /   API server</text>
+<path d="M841 545 L1091 545" stroke="#344962" stroke-width="2.5" fill="none"/>
+<text x="966" y="580" font-family="DejaVu Sans, sans-serif" font-size="20" fill="#eff6ff" font-weight="600" text-anchor="middle" letter-spacing="0">etcd member 03</text>
+<path d="M388 577 L446 577" stroke="#ffd184" stroke-width="2.8" fill="none"/>
+<path d="M446 577 l-9 -6 v12 Z" fill="#ffd184"/>
+<path d="M446 577 L388 577" stroke="#ffd184" stroke-width="2.8" fill="none"/>
+<path d="M388 577 l9 -6 v12 Z" fill="#ffd184"/>
+<path d="M754 577 L812 577" stroke="#ffd184" stroke-width="2.8" fill="none"/>
+<path d="M812 577 l-9 -6 v12 Z" fill="#ffd184"/>
+<path d="M812 577 L754 577" stroke="#ffd184" stroke-width="2.8" fill="none"/>
+<path d="M754 577 l9 -6 v12 Z" fill="#ffd184"/>
+<text x="600" y="652" font-family="DejaVu Sans, sans-serif" font-size="19" fill="#ffd184" font-weight="600" text-anchor="middle" letter-spacing="0">Raft commits a write when a majority agrees. Two of three votes are required.</text>
+<rect x="40" y="706" width="1120" height="159" rx="18" fill="#0e2035" stroke="#32445e" stroke-width="1.7"/>
+<text x="62" y="742" font-family="DejaVu Sans, sans-serif" font-size="16" fill="#4de4c3" font-weight="700" text-anchor="start" letter-spacing="1">03    /    WORKER POOL    ·    CONTAINERD + CALICO VXLAN</text>
+<rect x="80" y="766" width="308" height="69" rx="15" fill="#132941" stroke="#39647a" stroke-width="1.7"/>
+<text x="234" y="809" font-family="DejaVu Sans, sans-serif" font-size="20" fill="#eff6ff" font-weight="600" text-anchor="middle" letter-spacing="0">worker1    /    kubelet</text>
+<rect x="446" y="766" width="308" height="69" rx="15" fill="#132941" stroke="#39647a" stroke-width="1.7"/>
+<text x="600" y="809" font-family="DejaVu Sans, sans-serif" font-size="20" fill="#eff6ff" font-weight="600" text-anchor="middle" letter-spacing="0">worker2    /    kubelet</text>
+<rect x="812" y="766" width="308" height="69" rx="15" fill="#132941" stroke="#39647a" stroke-width="1.7"/>
+<text x="966" y="809" font-family="DejaVu Sans, sans-serif" font-size="20" fill="#eff6ff" font-weight="600" text-anchor="middle" letter-spacing="0">worker3    /    kubelet</text>
+</svg>

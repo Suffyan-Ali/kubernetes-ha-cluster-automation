@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 858" width="1200" height="858" role="img"><title>What happens when a node fails?</title>
+<rect x="0" y="0" width="1200" height="858" rx="15" fill="#0a1729" stroke="none" stroke-width="1.7"/>
+<text x="42" y="48" font-family="DejaVu Sans, sans-serif" font-size="16" fill="#4de4c3" font-weight="700" text-anchor="start" letter-spacing="2">06  /  HIGH AVAILABILITY</text>
+<text x="1158" y="48" font-family="DejaVu Sans, sans-serif" font-size="16" fill="#b6c8dc" font-weight="700" text-anchor="end" letter-spacing="1">SUFFYAN ALI   /   02</text>
+<text x="40" y="107" font-family="DejaVu Sans, sans-serif" font-size="37" fill="#eff6ff" font-weight="700" text-anchor="start" letter-spacing="0">What happens when a node fails?</text>
+<rect x="40" y="148" width="540" height="555" rx="18" fill="#0e2035" stroke="#32445e" stroke-width="1.7"/>
+<text x="62" y="184" font-family="DejaVu Sans, sans-serif" font-size="16" fill="#4de4c3" font-weight="700" text-anchor="start" letter-spacing="1">A    /    PRIMARY PROXY STOPS</text>
+<rect x="620" y="148" width="540" height="555" rx="18" fill="#0e2035" stroke="#32445e" stroke-width="1.7"/>
+<text x="642" y="184" font-family="DejaVu Sans, sans-serif" font-size="16" fill="#86beff" font-weight="700" text-anchor="start" letter-spacing="1">B    /    ETCD LEADER STOPS</text>
+<rect x="91.0" y="219" width="204" height="86" rx="12" fill="#132941" stroke="#ffa59b" stroke-width="1.7"/>
+<text x="193" y="253" font-family="DejaVu Sans, sans-serif" font-size="21" fill="#ffa59b" font-weight="700" text-anchor="middle" letter-spacing="0">Active</text>
+<text x="193" y="282" font-family="DejaVu Sans, sans-serif" font-size="17" fill="#eff6ff" font-weight="400" text-anchor="middle" letter-spacing="0">Offline</text>
+<rect x="325.0" y="219" width="204" height="86" rx="12" fill="#132941" stroke="#4de4c3" stroke-width="1.7"/>
+<text x="427" y="253" font-family="DejaVu Sans, sans-serif" font-size="21" fill="#4de4c3" font-weight="700" text-anchor="middle" letter-spacing="0">Standby</text>
+<text x="427" y="282" font-family="DejaVu Sans, sans-serif" font-size="17" fill="#eff6ff" font-weight="400" text-anchor="middle" letter-spacing="0">Available</text>
+<path d="M310 305 L310 355" stroke="#b6c8dc" stroke-width="2.8" fill="none"/>
+<path d="M310 355 l-6 -9 h12 Z" fill="#b6c8dc"/>
+<rect x="657.5" y="219" width="145" height="86" rx="12" fill="#132941" stroke="#ffa59b" stroke-width="1.7"/>
+<text x="730" y="253" font-family="DejaVu Sans, sans-serif" font-size="21" fill="#ffa59b" font-weight="700" text-anchor="middle" letter-spacing="0">Leader</text>
+<text x="730" y="282" font-family="DejaVu Sans, sans-serif" font-size="17" fill="#eff6ff" font-weight="400" text-anchor="middle" letter-spacing="0">Offline</text>
+<rect x="817.5" y="219" width="145" height="86" rx="12" fill="#132941" stroke="#86beff" stroke-width="1.7"/>
+<text x="890" y="253" font-family="DejaVu Sans, sans-serif" font-size="21" fill="#86beff" font-weight="700" text-anchor="middle" letter-spacing="0">Peer 2</text>
+<text x="890" y="282" font-family="DejaVu Sans, sans-serif" font-size="17" fill="#eff6ff" font-weight="400" text-anchor="middle" letter-spacing="0">Available</text>
+<rect x="977.5" y="219" width="145" height="86" rx="12" fill="#132941" stroke="#86beff" stroke-width="1.7"/>
+<text x="1050" y="253" font-family="DejaVu Sans, sans-serif" font-size="21" fill="#86beff" font-weight="700" text-anchor="middle" letter-spacing="0">Peer 3</text>
+<text x="1050" y="282" font-family="DejaVu Sans, sans-serif" font-size="17" fill="#eff6ff" font-weight="400" text-anchor="middle" letter-spacing="0">Available</text>
+<path d="M890 305 L890 355" stroke="#b6c8dc" stroke-width="2.8" fill="none"/>
+<path d="M890 355 l-6 -9 h12 Z" fill="#b6c8dc"/>
+<rect x="81" y="355" width="458" height="92" rx="15" fill="#132941" stroke="#4de4c3" stroke-width="1.7"/>
+<text x="310.0" y="392" font-family="DejaVu Sans, sans-serif" font-size="23" fill="#4de4c3" font-weight="700" text-anchor="middle" letter-spacing="0">Keepalived withdraws the VIP</text>
+<text x="310.0" y="423" font-family="DejaVu Sans, sans-serif" font-size="17" fill="#eff6ff" font-weight="400" text-anchor="middle" letter-spacing="0">The primary fails its process check.</text>
+<rect x="661" y="355" width="458" height="92" rx="15" fill="#132941" stroke="#86beff" stroke-width="1.7"/>
+<text x="890.0" y="392" font-family="DejaVu Sans, sans-serif" font-size="23" fill="#86beff" font-weight="700" text-anchor="middle" letter-spacing="0">The pair elects a leader</text>
+<text x="890.0" y="423" font-family="DejaVu Sans, sans-serif" font-size="17" fill="#eff6ff" font-weight="400" text-anchor="middle" letter-spacing="0">Two votes still form a majority.</text>
+<rect x="81" y="499" width="458" height="92" rx="15" fill="#132941" stroke="#4de4c3" stroke-width="1.7"/>
+<text x="310.0" y="536" font-family="DejaVu Sans, sans-serif" font-size="23" fill="#4de4c3" font-weight="700" text-anchor="middle" letter-spacing="0">Standby owns the same IP</text>
+<text x="310.0" y="567" font-family="DejaVu Sans, sans-serif" font-size="17" fill="#eff6ff" font-weight="400" text-anchor="middle" letter-spacing="0">New connections use the second proxy.</text>
+<rect x="661" y="499" width="458" height="92" rx="15" fill="#132941" stroke="#86beff" stroke-width="1.7"/>
+<text x="890.0" y="536" font-family="DejaVu Sans, sans-serif" font-size="23" fill="#86beff" font-weight="700" text-anchor="middle" letter-spacing="0">HAProxy selects a ready API</text>
+<text x="890.0" y="567" font-family="DejaVu Sans, sans-serif" font-size="17" fill="#eff6ff" font-weight="400" text-anchor="middle" letter-spacing="0">The two active members commit a write.</text>
+<path d="M310 447 L310 499" stroke="#b6c8dc" stroke-width="2.8" fill="none"/>
+<path d="M310 499 l-6 -9 h12 Z" fill="#b6c8dc"/>
+<path d="M310 591 L310 625" stroke="#b6c8dc" stroke-width="2.8" fill="none"/>
+<path d="M310 625 l-6 -9 h12 Z" fill="#b6c8dc"/>
+<rect x="121" y="625" width="378" height="36" rx="17" fill="#11283c" stroke="#4de4c3" stroke-width="1.7"/>
+<text x="310.0" y="649" font-family="DejaVu Sans, sans-serif" font-size="16" fill="#4de4c3" font-weight="700" text-anchor="middle" letter-spacing="0">Write and read a fresh ConfigMap</text>
+<path d="M890 447 L890 499" stroke="#b6c8dc" stroke-width="2.8" fill="none"/>
+<path d="M890 499 l-6 -9 h12 Z" fill="#b6c8dc"/>
+<path d="M890 591 L890 625" stroke="#b6c8dc" stroke-width="2.8" fill="none"/>
+<path d="M890 625 l-6 -9 h12 Z" fill="#b6c8dc"/>
+<rect x="701" y="625" width="378" height="36" rx="17" fill="#11283c" stroke="#4de4c3" stroke-width="1.7"/>
+<text x="890.0" y="649" font-family="DejaVu Sans, sans-serif" font-size="16" fill="#4de4c3" font-weight="700" text-anchor="middle" letter-spacing="0">Write and read a fresh ConfigMap</text>
+<path d="M310 703 L310 737" stroke="#4de4c3" stroke-width="2.8" fill="none"/>
+<path d="M310 737 l-6 -9 h12 Z" fill="#4de4c3"/>
+<path d="M890 703 L890 737" stroke="#86beff" stroke-width="2.8" fill="none"/>
+<path d="M890 737 l-6 -9 h12 Z" fill="#86beff"/>
+<rect x="40" y="737" width="1120" height="91" rx="15" fill="#152c42" stroke="#ffd184" stroke-width="1.7"/>
+<text x="600" y="774" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#ffd184" font-weight="700" text-anchor="middle" letter-spacing="0">Recovery check</text>
+<text x="600" y="806" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#eff6ff" font-weight="400" text-anchor="middle" letter-spacing="0">Restore the stopped component and verify one VIP owner, three healthy members and six Ready nodes.</text>
+</svg>
