@@ -5,7 +5,7 @@ global_defs {
 }
 
 vrrp_script proxy_alive {
-    script "/usr/bin/pidof haproxy"
+    script "/usr/bin/pgrep -x -r S,R,D haproxy"
     interval 1
     timeout 1
     fall 2
