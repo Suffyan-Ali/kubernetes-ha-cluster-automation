@@ -1,0 +1,228 @@
+---
+- name: Check all hosts before making changes
+  hosts: all
+  gather_facts: false
+  any_errors_fatal: true
+  tasks:
+    - name: Require explicit full-inventory deployment on dedicated VMs
+      ansible.builtin.assert:
+        that:
+          - deploy_summit | default(false) | bool
+          - ansible_inventory_sources | length == 1
+          - ansible_play_hosts_all | length == groups.all | length
+          - not ansible_check_mode
+          - not lan.startswith('192.0.2.')
+        fail_msg: Use a private inventory without --limit. See docs/deployment.md first.
+    - name: Check inventory and render the verified Calico installation locally
+      ansible.builtin.command:
+        argv: ["{{ ansible_playbook_python }}", "{{ playbook_dir }}/prepare.py", "{{ ansible_inventory_sources[0] }}"]
+      delegate_to: localhost
+      run_once: true
+      changed_when: false
+    - name: Gather remote platform facts
+      ansible.builtin.setup:
+    - name: Require the supported host image and exact identity
+      ansible.builtin.assert:
+        that:
+          - ansible_facts.distribution == 'Ubuntu'
+          - ansible_facts.distribution_version == '24.04'
+          - ansible_facts.architecture == 'x86_64'
+          - ansible_facts.hostname == inventory_hostname
+          - ansible_host in ansible_facts.all_ipv4_addresses
+          - inventory_hostname not in groups.balancers or interface in ansible_facts.interfaces
+          - inventory_hostname in groups.balancers or ansible_facts.swaptotal_mb == 0
+          - inventory_hostname not in groups.control or ansible_facts.processor_vcpus >= 2
+    - name: Check for existing kubelet identity
+      ansible.builtin.stat:
+        path: /etc/kubernetes/kubelet.conf
+      register: joined
+      become: true
+    - name: Read project ownership marker if the node has already joined
+      ansible.builtin.slurp:
+        src: /etc/summit-owner
+      register: owner
+      when: joined.stat.exists
+      become: true
+    - name: Stop if this is another cluster
+      ansible.builtin.assert:
+        that:
+          - (owner.content | b64decode | trim) == api_vip + ' ' + inventory_hostname
+      when: joined.stat.exists
+
+- name: Install redundant API front ends
+  hosts: balancers
+  become: true
+  gather_facts: false
+  any_errors_fatal: true
+  serial: 1
+  tasks:
+    - name: Install edge components
+      ansible.builtin.apt:
+        name: [haproxy, keepalived, procps, iproute2]
+        update_cache: true
+        cache_valid_time: 3600
+        policy_rc_d: 101
+    - name: Validate and install the TCP proxy
+      ansible.builtin.template:
+        src: templates/haproxy.cfg.j2
+        dest: /etc/haproxy/haproxy.cfg
+        mode: "0644"
+        validate: /usr/sbin/haproxy -c -f %s
+      register: proxy
+    - name: Start proxy before advertising the VIP
+      ansible.builtin.systemd_service:
+        name: haproxy
+        state: "{{ 'restarted' if proxy.changed else 'started' }}"
+        enabled: true
+    - name: Validate and install VRRP settings
+      ansible.builtin.template:
+        src: templates/keepalived.conf.j2
+        dest: /etc/keepalived/keepalived.conf
+        mode: "0600"
+        validate: /usr/sbin/keepalived -t -f %s
+      register: vrrp
+    - name: Start the VRRP participant
+      ansible.builtin.systemd_service:
+        name: keepalived
+        state: "{{ 'restarted' if vrrp.changed else 'started' }}"
+        enabled: true
+
+- name: Prepare clean Kubernetes machines only
+  hosts: control:workers
+  become: true
+  gather_facts: false
+  any_errors_fatal: true
+  tasks:
+    - name: Configure Linux, containerd and the Kubernetes packages
+      ansible.builtin.include_tasks: node.yml
+      when: not joined.stat.exists
+    - name: Confirm the installed kubeadm patch
+      ansible.builtin.command: kubeadm version -o short
+      register: installed
+      changed_when: false
+      failed_when: installed.stdout != 'v' + kubernetes_version
+
+- name: Initialize the first control plane and network
+  hosts: control[0]
+  become: true
+  gather_facts: false
+  any_errors_fatal: true
+  environment:
+    KUBECONFIG: /etc/kubernetes/admin.conf
+  tasks:
+    - name: Ensure the VIP is reachable from the bootstrap node
+      ansible.builtin.wait_for:
+        host: "{{ api_vip }}"
+        port: 8443
+        timeout: 40
+    - name: Render initial kubeadm configuration
+      ansible.builtin.template:
+        src: templates/init.yml.j2
+        dest: /etc/kubernetes/summit-init.yml
+        mode: "0600"
+        validate: /usr/bin/kubeadm config validate --config %s
+    - name: Initialize once and keep generated credentials out of the logs
+      ansible.builtin.command: kubeadm init --config /etc/kubernetes/summit-init.yml --skip-token-print
+      args:
+        creates: /etc/kubernetes/admin.conf
+      no_log: true
+    - name: Wait for the first API backend
+      ansible.builtin.command: kubectl get --raw=/readyz
+      register: initial
+      until: initial.rc == 0 and initial.stdout == 'ok'
+      retries: 45
+      delay: 4
+      changed_when: false
+    - name: Transfer the verified VXLAN manifest
+      ansible.builtin.copy:
+        src: .lab/calico.json
+        dest: /etc/kubernetes/summit-calico.json
+        mode: "0600"
+    - name: Reconcile the Calico installation
+      ansible.builtin.command: kubectl apply --server-side --field-manager=summit -f /etc/kubernetes/summit-calico.json
+      register: calico
+      changed_when: "'serverside-applied' in calico.stdout or 'created' in calico.stdout"
+
+- name: Enroll remaining nodes serially with temporary credentials
+  hosts: control:workers
+  order: inventory
+  serial: 1
+  any_errors_fatal: true
+  become: true
+  gather_facts: false
+  vars:
+    seed: "{{ groups.control[0] }}"
+  tasks:
+    - name: Enroll a fresh machine
+      when: inventory_hostname != seed and not joined.stat.exists
+      block:
+        - name: Create a short-lived bootstrap token
+          ansible.builtin.command: kubeadm token create --ttl 20m --print-join-command
+          delegate_to: "{{ seed }}"
+          register: invitation
+          no_log: true
+        - name: Encrypt and upload the shared control-plane certificates
+          ansible.builtin.command: kubeadm init phase upload-certs --upload-certs --config /etc/kubernetes/summit-init.yml
+          delegate_to: "{{ seed }}"
+          register: upload
+          when: inventory_hostname in groups.control
+          no_log: true
+        - name: Write a root-only configuration on the joining machine
+          ansible.builtin.template:
+            src: templates/join.yml.j2
+            dest: /run/summit-join.yml
+            mode: "0600"
+            validate: /usr/bin/kubeadm config validate --config %s
+          vars:
+            join_token: "{{ invitation.stdout.split('--token ')[1].split()[0] }}"
+            ca_hash: "{{ invitation.stdout.split('--discovery-token-ca-cert-hash ')[1].split()[0] }}"
+            certificate_key: "{{ upload.stdout_lines[-1] }}"
+          no_log: true
+          diff: false
+        - name: Join using the pinned CA hash
+          ansible.builtin.command: kubeadm join --config /run/summit-join.yml
+          no_log: true
+      always:
+        - name: Remove the transient configuration
+          ansible.builtin.file:
+            path: /run/summit-join.yml
+            state: absent
+        - name: Revoke the bootstrap token
+          ansible.builtin.command:
+            argv: [kubeadm, token, delete, "{{ invitation.stdout.split('--token ')[1].split('.')[0] }}"]
+          when: invitation is defined and invitation.rc | default(1) == 0
+          delegate_to: "{{ seed }}"
+          no_log: true
+    - name: Wait for this node before adding another
+      ansible.builtin.command: kubectl --kubeconfig=/etc/kubernetes/admin.conf wait --for=condition=Ready node/{{ inventory_hostname }} --timeout=300s
+      delegate_to: "{{ seed }}"
+      changed_when: false
+
+- name: Verify cluster-wide health
+  hosts: control[0]
+  gather_facts: false
+  become: true
+  environment:
+    KUBECONFIG: /etc/kubernetes/admin.conf
+  tasks:
+    - name: Wait for DNS and all Calico agents
+      ansible.builtin.command: kubectl -n kube-system rollout status {{ item }} --timeout=300s
+      loop: [daemonset/calico-node, deployment/coredns]
+      changed_when: false
+    - name: Inspect the three stacked members
+      ansible.builtin.command: >-
+        kubectl -n kube-system exec etcd-{{ inventory_hostname }} -- etcdctl
+        --endpoints=https://127.0.0.1:2379 --cacert=/etc/kubernetes/pki/etcd/ca.crt
+        --cert=/etc/kubernetes/pki/etcd/healthcheck-client.crt --key=/etc/kubernetes/pki/etcd/healthcheck-client.key
+        endpoint health --cluster -w json
+      register: health
+      changed_when: false
+    - name: Require healthy quorum and full membership
+      ansible.builtin.assert:
+        that:
+          - (health.stdout | from_json | length) == 3
+          - (health.stdout | from_json | selectattr('health') | list | length) == 3
+    - name: Remove any remaining short-lived certificate bundle
+      ansible.builtin.command: kubectl -n kube-system delete secret kubeadm-certs --ignore-not-found
+      register: bundle
+      changed_when: "'deleted' in bundle.stdout"

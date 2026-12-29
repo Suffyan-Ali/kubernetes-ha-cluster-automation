@@ -1,0 +1,30 @@
+---
+- name: Render offline fixtures without connecting to inventory hosts
+  hosts: all
+  gather_facts: false
+  connection: local
+  vars:
+    dest_dir: "{{ playbook_dir }}/.lab/rendered"
+    join_token: abcdef.0123456789abcdef
+    ca_hash: "sha256:{{ 'a' * 64 }}"
+    certificate_key: "{{ 'b' * 64 }}"
+  tasks:
+    - name: Create local output
+      ansible.builtin.file:
+        path: "{{ dest_dir }}"
+        state: directory
+        mode: "0700"
+      run_once: true
+    - name: Render balancer files
+      ansible.builtin.template:
+        src: "templates/{{ item }}.j2"
+        dest: "{{ dest_dir }}/{{ inventory_hostname }}-{{ item }}"
+        mode: "0600"
+      loop: [haproxy.cfg, keepalived.conf]
+      when: inventory_hostname in groups.balancers
+    - name: Render init or join with deliberately fake test values
+      ansible.builtin.template:
+        src: "templates/{{ 'init' if inventory_hostname == groups.control[0] else 'join' }}.yml.j2"
+        dest: "{{ dest_dir }}/{{ inventory_hostname }}.yml"
+        mode: "0600"
+      when: inventory_hostname not in groups.balancers

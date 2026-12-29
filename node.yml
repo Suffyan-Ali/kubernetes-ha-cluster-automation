@@ -1,0 +1,87 @@
+---
+- name: Install containerd and base packages
+  ansible.builtin.apt:
+    name: [containerd, ca-certificates, gpg, iproute2, socat, conntrack, kmod]
+    update_cache: true
+    cache_valid_time: 3600
+- name: Persist networking modules
+  ansible.builtin.copy:
+    dest: /etc/modules-load.d/summit.conf
+    mode: "0644"
+    content: |
+      overlay
+      br_netfilter
+      vxlan
+- name: Load kernel modules
+  ansible.builtin.command: modprobe {{ item }}
+  loop: [overlay, br_netfilter, vxlan]
+  changed_when: false
+- name: Set forwarding and bridge filtering
+  ansible.builtin.copy:
+    dest: /etc/sysctl.d/99-summit.conf
+    mode: "0644"
+    content: |
+      net.ipv4.ip_forward = 1
+      net.bridge.bridge-nf-call-iptables = 1
+      net.bridge.bridge-nf-call-ip6tables = 1
+- name: Apply networking settings
+  ansible.builtin.command: sysctl -p /etc/sysctl.d/99-summit.conf
+  changed_when: false
+- name: Create configuration directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+  loop: [/etc/containerd, /etc/apt/keyrings, /etc/kubernetes]
+- name: Generate defaults for the installed containerd version
+  ansible.builtin.command: containerd config default
+  register: defaults
+  changed_when: false
+- name: Require a recognized runc configuration
+  ansible.builtin.assert:
+    that: "'SystemdCgroup = false' in defaults.stdout or 'SystemdCgroup = true' in defaults.stdout"
+- name: Enable CRI and align runc with the systemd kubelet
+  ansible.builtin.copy:
+    dest: /etc/containerd/config.toml
+    content: "{{ defaults.stdout | replace('SystemdCgroup = false', 'SystemdCgroup = true') }}"
+    mode: "0644"
+    backup: true
+  register: runtime
+- name: Run containerd
+  ansible.builtin.systemd_service:
+    name: containerd
+    enabled: true
+    state: "{{ 'restarted' if runtime.changed else 'started' }}"
+- name: Fetch the Kubernetes repository key by checksum
+  ansible.builtin.get_url:
+    url: https://pkgs.k8s.io/core:/stable:/v1.35/deb/Release.key
+    dest: /etc/apt/keyrings/kubernetes.asc
+    checksum: sha256:63eefeef53f8cdf335fea58407ddfc47b2405eefb470f22ea157f7f1c0822f53
+    mode: "0644"
+- name: Configure only the 1.35 minor channel
+  ansible.builtin.copy:
+    dest: /etc/apt/sources.list.d/kubernetes.list
+    mode: "0644"
+    content: |
+      deb [signed-by=/etc/apt/keyrings/kubernetes.asc] https://pkgs.k8s.io/core:/stable:/v1.35/deb/ /
+- name: Install matching Kubernetes components
+  ansible.builtin.apt:
+    name:
+      - "kubeadm={{ kubernetes_version }}-1.1"
+      - "kubelet={{ kubernetes_version }}-1.1"
+      - "kubectl={{ kubernetes_version }}-1.1"
+    update_cache: true
+- name: Hold Kubernetes packages for planned upgrades
+  ansible.builtin.dpkg_selections:
+    name: "{{ item }}"
+    selection: hold
+  loop: [kubelet, kubeadm, kubectl]
+- name: Enable kubelet for kubeadm
+  ansible.builtin.systemd_service:
+    name: kubelet
+    enabled: true
+- name: Record ownership for future runs
+  ansible.builtin.copy:
+    dest: /etc/summit-owner
+    mode: "0600"
+    content: "{{ api_vip }} {{ inventory_hostname }}\n"

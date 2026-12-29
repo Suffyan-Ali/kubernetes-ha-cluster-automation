@@ -1,0 +1,25 @@
+# Documentation addresses. Copy to private.yml and use the real VM addresses.
+all:
+  vars:
+    ansible_user: ubuntu
+    api_vip: 192.0.2.10
+    lan: 192.0.2.0/24
+    router_id: 61
+    pod_cidr: 10.244.0.0/16
+    service_cidr: 10.96.0.0/16
+    kubernetes_version: 1.35.12
+  children:
+    balancers:
+      hosts:
+        edge1: {ansible_host: 192.0.2.11, interface: ens3, priority: 150}
+        edge2: {ansible_host: 192.0.2.12, interface: ens3, priority: 100}
+    control:
+      hosts:
+        cp1: {ansible_host: 192.0.2.21}
+        cp2: {ansible_host: 192.0.2.22}
+        cp3: {ansible_host: 192.0.2.23}
+    workers:
+      hosts:
+        worker1: {ansible_host: 192.0.2.31}
+        worker2: {ansible_host: 192.0.2.32}
+        worker3: {ansible_host: 192.0.2.33}

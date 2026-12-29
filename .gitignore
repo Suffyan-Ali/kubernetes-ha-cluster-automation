@@ -1,0 +1,9 @@
+.lab/
+.venv/
+__pycache__/
+*.retry
+*.db
+*.key
+*.pem
+*.kubeconfig
+private*.yml
